@@ -1,7 +1,7 @@
 'use client'
 
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { Check, ChevronDown, Link2, Package, Pencil, Trash2 } from 'lucide-react'
+import { Check, ChevronDown, Link2, Package, Pencil, Search, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   AlertDialog,
@@ -21,6 +21,7 @@ import {
   pendingQty,
   shortDate,
   shownFlavors,
+  textKey,
   withItemState,
 } from '@/lib/panettoni/helpers'
 import { currentSeason, type PanettoneItemState, type PanettoneOrder } from '@/lib/panettoni/types'
@@ -82,6 +83,7 @@ export function OrdersTable() {
   const isLoading = flavorsLoading || ordersLoading
   const loadError = flavorsError || ordersError
 
+  const [search, setSearch] = useState('')
   const [editing, setEditing] = useState<CellKey | null>(null)
   const [editValue, setEditValue] = useState('')
   const [undo, setUndo] = useState<{ name: string; run: () => void } | null>(null)
@@ -149,6 +151,9 @@ export function OrdersTable() {
 
   const visibleFlavors = shownFlavors(flavors, orders)
   const active = orders.filter((o) => o.status !== 'done')
+  // Rows shown: the search filters by customer name (case/accent-insensitive); totals stay global.
+  const query = textKey(search)
+  const shown = query ? active.filter((o) => textKey(o.customerName).includes(query)) : active
   const failed = () => toast.error('Errore durante il salvataggio')
 
   // "<name> consegnato, spostato in archivio · Annulla"
@@ -263,10 +268,10 @@ export function OrdersTable() {
     }
   }
 
-  // Footer: pieces still to hand over (delivered cells excluded).
+  // Footer: pieces still to make (cells in stock or delivered are excluded).
   const totals = new Map<string, number>()
   for (const o of active)
-    for (const i of o.items) if (i.state !== 'delivered') totals.set(i.flavorId, (totals.get(i.flavorId) ?? 0) + i.qty)
+    for (const i of o.items) if (i.state === 'todo') totals.set(i.flavorId, (totals.get(i.flavorId) ?? 0) + i.qty)
   const grandTotal = [...totals.values()].reduce((a, b) => a + b, 0)
 
   const colCount = 3 + visibleFlavors.length // for the full-width empty row
@@ -291,6 +296,28 @@ export function OrdersTable() {
         </span>
       </div>
 
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Cerca cliente…"
+          aria-label="Cerca cliente"
+          className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-10 text-sm text-slate-900 outline-none focus:border-slate-400 [&::-webkit-search-cancel-button]:hidden"
+        />
+        {search && (
+          <button
+            type="button"
+            onClick={() => setSearch('')}
+            aria-label="Cancella ricerca"
+            className="absolute right-1 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:text-slate-900"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+
       {loadError && (
         <div className="rounded-xl bg-red-50 ring-1 ring-red-200 px-4 py-3 text-[13px] text-red-800">
           <strong>Impossibile caricare gli ordini dei panettoni.</strong> Controlla la connessione e ricarica la pagina; se il
@@ -304,7 +331,7 @@ export function OrdersTable() {
           {isLoading ? 'Caricamento…' : 'Dati non disponibili.'}
         </div>
       ) : (
-        <div ref={scrollRef} className="overflow-auto max-h-[calc(100dvh-260px)] rounded-xl bg-white ring-1 ring-slate-300 shadow-sm">
+        <div ref={scrollRef} className="overflow-auto max-h-[calc(100dvh-316px)] rounded-xl bg-white ring-1 ring-slate-300 shadow-sm">
           <table className="w-full border-separate border-spacing-0 text-sm">
             <colgroup>
               <col className="w-[150px] sm:w-[220px]" />
@@ -374,21 +401,23 @@ export function OrdersTable() {
             </thead>
 
             <tbody>
-              {active.length === 0 && (
+              {shown.length === 0 && (
                 <tr>
                   <td colSpan={colCount} className="p-0 border-b border-slate-200">
                     {/* Sticky so the message stays in view when the table is wider than the screen. */}
                     <div style={{ width: viewWidth }} className="sticky left-0 flex h-32 items-center justify-center px-4 text-center text-[13px] text-slate-400">
                       {ordersLoading
                         ? 'Caricamento…'
-                        : canEdit
+                        : search && active.length > 0
+                          ? `Nessun cliente trovato per “${search}”.`
+                          : canEdit
                           ? 'Nessun ordine da consegnare. Usa “Aggiungi cliente” per inserirne uno.'
                           : 'Nessun ordine da consegnare.'}
                     </div>
                   </td>
                 </tr>
               )}
-              {active.map((o) => {
+              {shown.map((o) => {
                 const st = STATUS_STYLE[o.status]
                 const cell = cn(st.row, 'h-12 border-b', st.line)
                 const itemOf = new Map(o.items.map((i) => [i.flavorId, i]))
@@ -588,7 +617,7 @@ export function OrdersTable() {
                   colSpan={2}
                   className="sticky left-0 bottom-0 z-30 h-11 bg-slate-100 px-3 text-xs font-semibold text-slate-600 border-t border-slate-300 border-r-2 border-r-slate-400"
                 >
-                  Da consegnare (pz)
+                  Da fare (pz)
                 </td>
                 {visibleFlavors.map((f, i) => {
                   const t = totals.get(f.id) ?? 0
