@@ -9,6 +9,7 @@ il panificio è **Titolare del trattamento** dei dati.
 | [cookie-policy.md](cookie-policy.md) | Informativa cookie/storage (Linee guida Garante 2021) |
 | [termini-e-condizioni.md](termini-e-condizioni.md) | Regole d'uso, licenza, limitazioni |
 | [disclaimer.md](disclaimer.md) | Esclusione garanzie e limitazione responsabilità |
+| [dpa.md](dpa.md) | Nomina del Fornitore a Responsabile del trattamento (art. 28 GDPR), da firmare con il panificio |
 
 ---
 

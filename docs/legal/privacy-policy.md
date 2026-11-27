@@ -2,7 +2,7 @@
 
 _ai sensi degli artt. 13 e 14 del Regolamento (UE) 2016/679 (“GDPR”) e del D.lgs. 196/2003 come modificato dal D.lgs. 101/2018 (“Codice Privacy”)_
 
-**Ultimo aggiornamento:** 06/11/2026
+**Ultimo aggiornamento:** 16/11/2026
 **Applicazione:** DENTELLA-Luca-PWA — gestionale per panificio (ordini, produzione, clienti, statistiche)
 
 > ⚠️ **Nota.** Il presente testo è una bozza predisposta sulla base dell'architettura tecnica dell'applicazione. Non costituisce consulenza legale. Prima della pubblicazione va validato da un professionista (avvocato / consulente privacy / DPO).
@@ -44,7 +44,15 @@ L'applicazione è un gestionale ad uso interno del panificio, accessibile esclus
 - Tipologia (cliente fisso / occasionale) e stato (attivo/non attivo)
 - Dati relativi agli ordini ad essi associati (prodotti, quantità, date, ricorrenze)
 
-L'applicazione **non è progettata per trattare categorie particolari di dati** (art. 9 GDPR — dati sulla salute, convinzioni, ecc.) né dati di pagamento. Si invita a **non inserire** nei campi liberi (es. nome cliente, varianti prodotto) dati eccedenti o categorie particolari di dati personali.
+### c) Clienti che ordinano panettoni (campagna stagionale)
+- Nome del cliente
+- Numero di telefono (facoltativo, per avvisare del ritiro)
+- Data e orario di ritiro o consegna
+- Importo dell'eventuale acconto versato (facoltativo)
+- Note libere (facoltative)
+- Gusti e quantità ordinati, stato di preparazione e consegna
+
+L'applicazione **non è progettata per trattare categorie particolari di dati** (art. 9 GDPR — dati sulla salute, convinzioni, ecc.) né dati di pagamento (carte, IBAN): dell'acconto viene registrato solo l'importo. Si invita a **non inserire** nei campi liberi (es. nome cliente, note, varianti prodotto) dati eccedenti o categorie particolari di dati personali.
 
 ---
 
@@ -75,9 +83,15 @@ Il trattamento non comporta processi decisionali automatizzati o di profilazione
 
 ## 5. Destinatari e responsabili esterni del trattamento
 
-Per l'erogazione del servizio il Titolare si avvale di fornitori che agiscono quali **Responsabili del trattamento** (art. 28 GDPR), nominati con apposito accordo, ovvero:
+Per l'erogazione del servizio il Titolare si avvale di un fornitore che agisce quale **Responsabile del trattamento** (art. 28 GDPR), nominato con apposito accordo scritto:
 
-| Fornitore | Servizio | Trattamento |
+| Responsabile | Servizio | Trattamento |
+|---|---|---|
+| **Enea Frontera** | Sviluppo, hosting, manutenzione e assistenza dell'applicazione | Gestione tecnica dell'applicazione e del database, backup, interventi su richiesta del Titolare |
+
+Il Responsabile si avvale a sua volta, con l'autorizzazione del Titolare, dei seguenti **sub-responsabili** (fornitori di infrastruttura), vincolati da accordi sul trattamento dei dati:
+
+| Sub-responsabile | Servizio | Trattamento |
 |---|---|---|
 | **Neon, Inc.** | Hosting del database PostgreSQL | Memorizzazione dei dati dell'applicazione |
 | **Vercel, Inc.** | Hosting dell'applicazione e statistiche anonime (Web Analytics cookieless) | Erogazione dell'applicazione e misurazione aggregata degli accessi |
@@ -100,6 +114,7 @@ Alcuni fornitori (es. Neon, Vercel, Cloudflare) sono società con sede negli Sta
 | Dato | Conservazione |
 |---|---|
 | Account operatori | Per la durata del rapporto di lavoro/collaborazione; cancellati o anonimizzati alla cessazione, salvo obblighi di legge |
+| Ordini panettoni (nome, telefono, acconto, note) | Per la campagna in corso; poi conservati nell'archivio per finalità gestionali e statistiche, salvo cancellazione su richiesta dell'interessato o del Titolare |
 | Anagrafica clienti e ordini | Per il tempo necessario alla gestione dell'attività; gli ordini storici sono conservati per finalità gestionali/statistiche e per gli eventuali termini fiscali e civilistici applicabili (10 anni ove pertinente) |
 | Log tecnici e di accesso | 12 mesi |
 | Statistiche anonime di utilizzo | In forma aggregata e anonima, non riconducibile a singoli interessati |
